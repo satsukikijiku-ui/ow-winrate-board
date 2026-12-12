@@ -213,7 +213,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--focus); outline
       <div class="current" id="current">キャラかマップを1つ選んでください</div>
 
       <div class="group" role="group" aria-labelledby="g-hero">
-        <div class="group-title" id="g-hero">条件1 キャラ選択<span>勝率48.5%以上のマップ</span></div>
+        <div class="group-title" id="g-hero">条件1 キャラ選択<span>勝率50%以上のマップ</span></div>
         <div id="hero-groups"><div class="loading">読み込み中…</div></div>
       </div>
 
@@ -225,10 +225,10 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--focus); outline
       </div>
 
       <div class="rule">
-        <div>表示するのは<b>勝率48.5%以上</b>のみ</div>
+        <div>表示するのは<b>勝率50%以上</b>のみ</div>
         <div>マップ選択時の上限：<b>タンク5・ダメージ8・サポート5</b></div>
         <div>右端の数字は<b>前週からの差</b>（ポイント）</div>
-        <div>今週48.5%未満でも、<b>先週48.5%以上</b>なら下段に表示</div>
+        <div>今週50%未満でも、<b>先週50%以上</b>なら下段に表示</div>
         <div>選択中のボタンをもう一度押すと解除</div>
         <div>マップ選択中は<b>「ティア表」</b>でS〜Dの画像を作成</div>
         <div>※前週比は、アップデート等は考慮しないものとします。</div>
@@ -310,7 +310,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--focus); outline
   const ROLES = ["tank", "damage", "support"];
   const ROLE_JP = { tank: "タンク", damage: "ダメージ", support: "サポート" };
   const LIMIT = { tank: 5, damage: 8, support: 5 };
-  const MIN_WR = 48.5;
+  const MIN_WR = 50;
   const MODE_ORDER = ["プッシュ", "コントロール", "エスコート", "ハイブリッド", "フラッシュポイント"];
   // GitHubのリポジトリ（owner/repo）。空ならURL（owner.github.io/repo/）から自動判定
   const REPO = "";
@@ -434,7 +434,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--focus); outline
     if (!items.length) ol.appendChild(el("li", "empty", emptyText));
     items.forEach((it, i) => ol.appendChild(rowEl(it, String(i + 1), isMap, false)));
     if (dropped.length) {
-      ol.appendChild(el("li", "sep", "先週48.5%以上（今週は未満）"));
+      ol.appendChild(el("li", "sep", "先週50%以上（今週は未満）"));
       dropped.forEach((it) => ol.appendChild(rowEl(it, "–", isMap, true)));
     }
   }
@@ -499,7 +499,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--focus); outline
       const res = computeHero(state.hero);
       ROLES.forEach((r) => {
         if (h && r === h.role) {
-          setList(r, res.items, h.name + "の勝率が48.5%以上のマップはありません。", true, res.dropped);
+          setList(r, res.items, h.name + "の勝率が50%以上のマップはありません。", true, res.dropped);
           $("cnt-" + r).textContent = h.name + "：" + res.items.length + "マップ";
         } else {
           setList(r, [], "―");
@@ -508,7 +508,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--focus); outline
     } else if (state.map) {
       ROLES.forEach((r) => {
         const res = computeMap(state.map, r);
-        setList(r, res.items, "このマップで勝率48.5%以上のキャラはいません。", false, res.dropped);
+        setList(r, res.items, "このマップで勝率50%以上のキャラはいません。", false, res.dropped);
         if (res.items.length) $("cnt-" + r).textContent = res.items.length + " / 最大" + LIMIT[r] + "人";
       });
     } else {

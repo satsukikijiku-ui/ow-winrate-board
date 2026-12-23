@@ -90,6 +90,14 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
 .chip[aria-pressed="true"] { background: var(--role, var(--accent)); border-color: var(--role, var(--accent)); color: var(--on-role); font-weight: 700; }
 .chip.map { font-family: var(--f-display); font-weight: 600; font-size: 13.5px; letter-spacing: 0.03em; --role: var(--accent); }
 .chip.map[aria-pressed="true"] { color: var(--accent-ink); }
+/* キャラ選択中：そのキャラの勝率が50%以上のマップは、枠をロールの色にする */
+.hit-tank { --hit: var(--tank); }
+.hit-damage { --hit: var(--damage); }
+.hit-support { --hit: var(--support); }
+.chip.map.hit { border: 2px solid var(--hit); padding: 4px 8px; background: var(--panel); background: color-mix(in srgb, var(--hit) 14%, var(--panel)); }
+.chip.map.hit::after { content: attr(data-wr); font-family: var(--f-num); font-weight: 500; font-size: 11px; letter-spacing: 0; color: var(--muted); margin-left: 6px; }
+.hit-note { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.hit-note::before { content: ""; width: 12px; height: 12px; border: 2px solid var(--hit); border-radius: 3px; background: color-mix(in srgb, var(--hit) 14%, transparent); }
 .mode-groups, #hero-groups { display: grid; gap: 10px; }
 .mode-groups .subhead { --role: var(--accent); }
 .subhead small { font-weight: 400; color: var(--muted); letter-spacing: 0; }
@@ -221,6 +229,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--focus); outline
 
       <div class="group" role="group" aria-labelledby="g-map">
         <div class="group-title" id="g-map">条件2 マップ<span>ロール別の勝率上位</span></div>
+        <div class="hit-note" id="hit-note" hidden></div>
         <div class="mode-groups" id="map-chips"><div class="loading">読み込み中…</div></div>
       </div>
 
@@ -400,6 +409,37 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--focus); outline
     }
     $("btn-clear").disabled = !state.hero && !state.map;
     $("btn-tier").disabled = !state.map;
+    markHeroMaps();
+  }
+
+  // キャラ選択中は、そのキャラの勝率が MIN_WR（50%）以上のマップのボタンに色付きの枠を付ける
+  function markHeroMaps() {
+    const box = $("map-chips"), note = $("hit-note");
+    const h = state.hero && state.heroes[state.hero];
+    box.classList.remove("hit-tank", "hit-damage", "hit-support");
+    note.classList.remove("hit-tank", "hit-damage", "hit-support");
+    let count = 0;
+    document.querySelectorAll("button.chip.map").forEach((b) => {
+      let win = null;
+      if (h) {
+        const m = state.maps.find((x) => x.id === b.dataset.map);
+        const row = m && m.rows.find((x) => x[0] === state.hero);
+        if (row && typeof row[1] === "number") win = row[1];
+      }
+      const hit = win !== null && win >= MIN_WR;
+      b.classList.toggle("hit", hit);
+      if (hit) { b.dataset.wr = win.toFixed(1) + "%"; count++; } else delete b.dataset.wr;
+      const label = b.textContent;
+      if (hit) b.setAttribute("aria-label", `${label}（${h.name}の勝率 ${win.toFixed(1)}%）`); else b.removeAttribute("aria-label");
+    });
+    if (h) {
+      box.classList.add("hit-" + h.role);
+      note.classList.add("hit-" + h.role);
+      note.textContent = `色付きの枠：${h.name}の勝率が${MIN_WR}%以上のマップ（${count}）`;
+      note.hidden = false;
+    } else {
+      note.hidden = true;
+    }
   }
 
   function fmtDiff(d) {
